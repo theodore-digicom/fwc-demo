@@ -173,6 +173,33 @@ export const matches: Match[] = [
   },
 ]
 
+export const matchMetaById: Record<string, { stageLine: string; venueLine: string }> = {
+  m1: { stageLine: 'First Stage • Group A', venueLine: 'Miami Stadium' },
+  m2: { stageLine: 'First Stage • Group B', venueLine: 'Los Angeles Stadium' },
+  m3: { stageLine: 'First Stage • Group C', venueLine: 'Dallas Stadium' },
+  m4: { stageLine: 'First Stage • Group D', venueLine: 'Houston Stadium' },
+}
+
+export const matchGoalScorersById: Record<
+  string,
+  {
+    home: Array<{ name: string; minute: number }>
+    away: Array<{ name: string; minute: number }>
+  }
+> = {
+  m3: {
+    home: [
+      { name: 'V. Júnior', minute: 23 },
+      { name: 'Raphinha', minute: 71 },
+    ],
+    away: [{ name: 'Á. Morata', minute: 55 }],
+  },
+  m4: {
+    home: [{ name: 'J. Musiala', minute: 42 }],
+    away: [{ name: 'M. Depay', minute: 77 }],
+  },
+}
+
 export const newsFeed: NewsItem[] = [
   {
     id: 'n1',

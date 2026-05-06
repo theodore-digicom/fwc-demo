@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { DemoButton, Kicker } from '#/components/demo-ui'
+import { MatchPredictionHeaderCard } from '#/components/match-prediction-header-card'
 import { MobileShell, SurfaceCard } from '#/components/mobile-shell'
 import { requireDemoAccess } from '#/lib/demo-guards'
 import type { PredictionPick } from '#/lib/demo-types'
 import { addPrediction, getSession } from '#/lib/demo-store'
-import { getTeamById, matches } from '#/lib/mock-data'
+import { getTeamById, matchGoalScorersById, matchMetaById, matches } from '#/lib/mock-data'
 
 export const Route = createFileRoute('/match/$matchId')({
   beforeLoad: requireDemoAccess,
@@ -50,6 +51,8 @@ function MatchDetailsPage() {
   const isLocked = match.status !== 'upcoming' || kickoffAt.getTime() <= Date.now()
   const homeTeam = getTeamById(match.homeTeamId)
   const awayTeam = getTeamById(match.awayTeamId)
+  const meta = matchMetaById[match.id]
+  const scorers = matchGoalScorersById[match.id]
 
   const selectedLabel = selectedPick
     ? formatPickLabel(selectedPick, homeTeam?.name, awayTeam?.name)
@@ -68,15 +71,23 @@ function MatchDetailsPage() {
   return (
     <MobileShell title="Match Predictions" subtitle="Select one result and confirm your pick">
       <SurfaceCard>
-        <Kicker>Fixture Briefing</Kicker>
-        <h2 className="mt-2 text-[1.12rem] font-black uppercase tracking-[0.03em] text-[color:var(--sea-ink)]">
-          {homeTeam?.flag} {homeTeam?.name ?? 'Home team'} vs {awayTeam?.flag}{' '}
-          {awayTeam?.name ?? 'Away team'}
-        </h2>
-        <p className="mt-2 text-sm text-[color:var(--sea-ink-soft)]">
-          Kickoff: {kickoffAt.toLocaleString()}
-        </p>
-        <div className="mt-2 flex items-center gap-2">
+        <MatchPredictionHeaderCard
+          kickoff={kickoffAt}
+          stageLine={meta?.stageLine ?? 'First Stage'}
+          venueLine={meta?.venueLine ?? 'Stadium'}
+          home={{
+            name: homeTeam?.name ?? 'Home team',
+            flag: homeTeam?.flag ?? '🏳️',
+          }}
+          away={{
+            name: awayTeam?.name ?? 'Away team',
+            flag: awayTeam?.flag ?? '🏳️',
+          }}
+          score={match.status !== 'upcoming' ? match.score ?? null : null}
+          homeScorers={scorers?.home}
+          awayScorers={scorers?.away}
+        />
+        <div className="mt-3 flex items-center gap-2">
           <span className={`status-pill ${isLocked ? 'is-locked' : ''}`}>
             {isLocked ? 'Locked' : 'Open'}
           </span>

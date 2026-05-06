@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { Calendar } from 'lucide-react'
 import { Kicker } from '#/components/demo-ui'
 import { MobileShell, SurfaceCard } from '#/components/mobile-shell'
 import { getSession } from '#/lib/demo-store'
@@ -43,6 +44,11 @@ function PredictPage() {
       ) : (
         upcoming.map((match, index) => {
           const kickoffAt = new Date(match.kickoff)
+          const dateLabel = kickoffAt.toLocaleDateString(undefined, {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          })
           const isClosed = kickoffAt.getTime() <= now
           const hasPick = pickedMatchIds.has(match.id)
           const home = getTeamById(match.homeTeamId)
@@ -51,20 +57,24 @@ function PredictPage() {
 
           return (
             <SurfaceCard key={match.id}>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold tracking-[-0.01em] text-[color:var(--sea-ink)]">
+                  Match {index + 1}
+                </p>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--glass-border)] bg-black/15 px-3 py-1.5 text-xs font-semibold text-[color:var(--sea-ink)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                  <Calendar className="h-4 w-4 opacity-90" strokeWidth={2.25} />
+                  <span>{dateLabel}</span>
+                </div>
+              </div>
               <div className="mb-1 flex items-center justify-between">
-                <p className="hud-chip">Fixture {index + 1}</p>
-                <p
-                  className={`status-pill ${isClosed ? 'is-locked' : ''}`}
-                >
+                <p className="hud-chip">Fixture</p>
+                <p className={`status-pill ${isClosed ? 'is-locked' : ''}`}>
                   {isClosed ? 'Locked' : hasPick ? 'Pick Saved' : 'Open'}
                 </p>
               </div>
               <h2 className="mt-1 text-[1.03rem] font-black uppercase tracking-[0.03em] text-[color:var(--sea-ink)]">
                 {title}
               </h2>
-              <p className="mt-1 text-xs text-[color:var(--sea-ink-soft)]">
-                Kickoff: {kickoffAt.toLocaleString()}
-              </p>
               <p className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--sea-ink-soft)]">
                 {hasPick ? 'Prediction ready for scoring' : 'Select a result to stay in the race'}
               </p>
